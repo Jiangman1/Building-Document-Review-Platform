@@ -127,3 +127,4 @@ venv/Scripts/python.exe tests/eval_benchmark.py
 ```
 
 > ⚠️ 内置规范语料为**演示用示例条文**（节选条文精神编写），正式使用请导入规范原文（`/api/kb/upload` 支持按"条文号+内容"自动解析）。
+# Building-Document-Review-Platform
