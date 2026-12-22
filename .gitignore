@@ -1,0 +1,29 @@
+# ---- Python / 环境 ----
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ---- 敏感配置（保留 .env.example） ----
+.env
+.env.local
+
+# ---- 模型缓存 ----
+model_cache/
+
+# ---- 运行时数据 / 日志 ----
+*.log
+db/*.db
+db/*.db-*
+data/backup_*.db
+data/chunks_cache/
+data/embeddings_cache/
+data/reports/
+
+# ---- 工具/IDE ----
+.workbuddy/
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智审云筑——建筑文档RAG智能审查系统 | 后台管理页面预览</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:#F5F7FA; color:#1F2937; font-size:14px; }
+  .topbar { height:64px; background:linear-gradient(90deg,#C62828 0%,#C62828 18%,#1A56DB 18%,#1A56DB 100%); display:flex; align-items:center; padding:0 24px; position:sticky; top:0; z-index:100; box-shadow:0 2px 8px rgba(0,0,0,.15); }
+  .topbar .logo { display:flex; align-items:center; gap:10px; }
+  .logo-badge { width:38px; height:38px; background:#fff; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:bold; color:#C62828; }
+  .sys-name { color:#fff; font-size:19px; font-weight:600; letter-spacing:1px; }
+  .sys-sub { color:rgba(255,255,255,.75); font-size:11px; margin-top:2px; }
+  .topbar .nav { margin-left:auto; display:flex; align-items:center; gap:26px; }
+  .topbar .nav a { color:rgba(255,255,255,.85); text-decoration:none; font-size:14px; }
+  .topbar .nav a.active { color:#fff; border-bottom:2px solid #FFD54F; font-weight:600; padding-bottom:2px; }
+  .user { display:flex; align-items:center; gap:8px; color:#fff; font-size:13px; padding-left:20px; border-left:1px solid rgba(255,255,255,.3); }
+  .avatar { width:32px; height:32px; border-radius:50%; background:#FFD54F; color:#8B5E00; display:flex; align-items:center; justify-content:center; font-weight:bold; }
+  .layout { display:flex; min-height:calc(100vh - 64px); }
+  .sidebar { width:220px; background:#fff; border-right:1px solid #E5E7EB; padding:16px 0; flex-shrink:0; }
+  .group-title { font-size:11px; color:#9CA3AF; padding:12px 22px 6px; letter-spacing:1px; }
+  .sidebar a.item { display:flex; align-items:center; gap:10px; padding:11px 22px; color:#4B5563; text-decoration:none; border-left:3px solid transparent; }
+  .sidebar a.item:hover { background:#FFF5F5; color:#C62828; }
+  .sidebar a.item.active { background:#FDECEC; color:#C62828; border-left:3px solid #C62828; font-weight:600; }
+  .main { flex:1; padding:22px 26px; min-width:0; }
+  .page-head { display:flex; align-items:baseline; gap:14px; margin-bottom:18px; }
+  .page-head h2 { font-size:20px; color:#111827; }
+  .page-head .sub { color:#6B7280; font-size:13px; }
+  .tabs { display:flex; gap:6px; margin-bottom:18px; border-bottom:2px solid #E5E7EB; }
+  .tab { padding:10px 22px; font-size:14px; color:#6B7280; cursor:pointer; text-decoration:none; border-radius:8px 8px 0 0; }
+  .tab.active { color:#C62828; font-weight:600; border-bottom:3px solid #C62828; margin-bottom:-2px; background:#FFF9F9; }
+  .card { background:#fff; border-radius:10px; padding:18px 20px; box-shadow:0 1px 3px rgba(0,0,0,.06); margin-bottom:18px; }
+  .card h3 { font-size:15px; color:#111827; margin-bottom:14px; padding-left:10px; border-left:4px solid #C62828; }
+  .card h3.blue { border-left-color:#1A56DB; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { background:#FFF5F5; color:#7F1D1D; text-align:left; padding:9px 12px; font-size:12px; border-bottom:2px solid #F5C6C6; white-space:nowrap; }
+  td { padding:9px 12px; border-bottom:1px solid #EEF1F5; }
+  tr:hover td { background:#FFFBFB; }
+  .btn { display:inline-block; border:none; border-radius:6px; padding:8px 18px; font-size:13px; cursor:pointer; text-decoration:none; }
+  .btn-gov { background:#C62828; color:#fff; } .btn-gov:hover { background:#A71E1E; }
+  .btn-primary { background:#1A56DB; color:#fff; }
+  .btn-ghost { background:#fff; color:#C62828; border:1px solid #F5C6C6; }
+  .btn-blue { background:#fff; color:#1A56DB; border:1px solid #C7D9F5; }
+  .btn-sm { padding:4px 12px; font-size:12px; border-radius:5px; margin-right:4px; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:18px; }
+  .stat { background:#fff; border-radius:10px; padding:16px 18px; box-shadow:0 1px 3px rgba(0,0,0,.06); position:relative; overflow:hidden; }
+  .stat::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:#C62828; }
+  .stat.blue::before { background:#1A56DB; }
+  .stat .label { color:#6B7280; font-size:12px; }
+  .stat .value { font-size:24px; font-weight:700; margin-top:4px; }
+  .tag { display:inline-block; border-radius:4px; padding:2px 8px; font-size:11px; }
+  .tag-red { background:#FDECEC; color:#C62828; border:1px solid #F5C6C6; }
+  .tag-blue { background:#EBF2FF; color:#1A56DB; border:1px solid #C7D9F5; }
+  .tag-green { background:#EAF7EE; color:#15803D; border:1px solid #BFE3CC; }
+  .tag-gray { background:#F3F4F6; color:#6B7280; border:1px solid #E5E7EB; }
+  /* 权限矩阵 */
+  .matrix td.center, .matrix th.center { text-align:center; }
+  .chk { display:inline-block; width:18px; height:18px; border-radius:4px; line-height:18px; text-align:center; font-size:12px; color:#fff; }
+  .chk.on { background:#16A34A; } .chk.off { background:#E5E7EB; }
+  /* 表单 */
+  .form-row { display:flex; gap:14px; margin-bottom:12px; flex-wrap:wrap; }
+  .form-item { flex:1; min-width:180px; }
+  .form-item label { display:block; font-size:12px; color:#6B7280; margin-bottom:5px; }
+  .form-item input, .form-item select { width:100%; border:1px solid #D1D5DB; border-radius:6px; padding:8px 10px; font-size:13px; }
+  /* 模态框 */
+  .modal-bg { position:fixed; inset:0; background:rgba(17,24,39,.45); display:none; align-items:center; justify-content:center; z-index:200; }
+  .modal-bg.show { display:flex; }
+  .modal { background:#fff; border-radius:12px; width:520px; padding:22px 24px; box-shadow:0 20px 60px rgba(0,0,0,.25); }
+  .modal h4 { font-size:16px; margin-bottom:16px; color:#111827; padding-left:10px; border-left:4px solid #C62828; }
+  .modal .actions { display:flex; justify-content:flex-end; gap:10px; margin-top:16px; }
+  .backuptime { font-size:12px; color:#16A34A; }
+  .log-time { color:#9CA3AF; font-size:12px; white-space:nowrap; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-badge">筑</div>
+    <div><div class="sys-name">智审云筑 · 后台管理</div><div class="sys-sub">建筑文档RAG智能审查系统 · Admin Console</div></div>
+  </div>
+  <div class="nav">
+    <a href="#">工作台</a><a href="#">审查任务</a><a href="#">知识库</a><a href="#">AI答疑</a><a href="#" class="active">后台管理</a>
+  </div>
+  <div class="user"><div class="avatar">王</div>王管理员 · 系统管理员</div>
+</div>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="group-title">数据治理</div>
+    <a class="item active" href="#"><span class="icon">🗄️</span>数据管理</a>
+    <a class="item" href="#"><span class="icon">📚</span>知识库治理</a>
+    <div class="group-title">组织权限</div>
+    <a class="item" href="#"><span class="icon">👥</span>用户管理</a>
+    <a class="item" href="#"><span class="icon">🔐</span>权限管理</a>
+    <div class="group-title">系统运维</div>
+    <a class="item" href="#"><span class="icon">🤖</span>模型配置</a>
+    <a class="item" href="#"><span class="icon">📋</span>操作日志</a>
+    <a class="item" href="#"><span class="icon">📈</span>评测看板</a>
+  </div>
+
+  <div class="main">
+    <div class="page-head"><h2>后台管理</h2><span class="sub">数据 / 用户 / 权限全要素增删改查 · 政务级审计</span></div>
+
+    <div class="tabs">
+      <a class="tab active" href="#">数据管理</a><a class="tab" href="#">用户管理</a><a class="tab" href="#">权限管理</a><a class="tab" href="#">操作日志</a>
+    </div>
+
+    <!-- ============ Tab1 数据管理 ============ -->
+    <div class="grid-4">
+      <div class="stat"><div class="label">数据库体积</div><div class="value">1.8 <span style="font-size:13px;color:#9CA3AF">GB</span></div></div>
+      <div class="stat"><div class="label">文档总量</div><div class="value">1,286</div></div>
+      <div class="stat blue"><div class="label">备份任务</div><div class="value">每日 02:00</div><div class="backuptime">最近成功：2026-09-01 02:00</div></div>
+      <div class="stat blue"><div class="label">待清理临时文件</div><div class="value">37 <span style="font-size:13px;color:#9CA3AF">个</span></div></div>
+    </div>
+
+    <div class="card">
+      <h3>数据备份与恢复</h3>
+      <div class="form-row">
+        <div class="form-item"><label>备份策略</label><select><option>每日自动备份（保留30天）</option><option>每周备份（保留52周）</option><option>仅手动备份</option></select></div>
+        <div class="form-item"><label>备份范围</label><select><option>全量（数据库 + 文档 + 知识库索引）</option><option>仅数据库（zhiyun.db）</option><option>仅知识库向量索引</option></select></div>
+        <div class="form-item" style="flex:0.6;max-width:170px"><label>&nbsp;</label><button class="btn btn-gov" style="width:100%">立即备份</button></div>
+        <div class="form-item" style="flex:0.6;max-width:170px"><label>&nbsp;</label><button class="btn btn-blue" style="width:100%" onclick="document.getElementById('restoreModal').classList.add('show')">恢复备份</button></div>
+      </div>
+      <table>
+        <thead><tr><th>备份文件</th><th>类型</th><th>大小</th><th>时间</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td>zhiyun_backup_20260901_0200.zip</td><td><span class="tag tag-blue">全量</span></td><td>1.7 GB</td><td>2026-09-01 02:00</td><td><span class="tag tag-green">成功</span></td><td><button class="btn btn-ghost btn-sm">下载</button><button class="btn btn-ghost btn-sm">校验</button></td></tr>
+          <tr><td>zhiyun_backup_20260831_0200.zip</td><td><span class="tag tag-blue">全量</span></td><td>1.6 GB</td><td>2026-08-31 02:00</td><td><span class="tag tag-green">成功</span></td><td><button class="btn btn-ghost btn-sm">下载</button><button class="btn btn-ghost btn-sm">校验</button></td></tr>
+          <tr><td>kb_index_20260830_1542.zip</td><td><span class="tag tag-red">知识库索引</span></td><td>40 MB</td><td>2026-08-30 15:42</td><td><span class="tag tag-green">成功</span></td><td><button class="btn btn-ghost btn-sm">下载</button><button class="btn btn-ghost btn-sm">校验</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3 class="blue">批量导入与导出</h3>
+      <div class="grid-2">
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px">📥 批量导入</div>
+          <div class="form-row">
+            <div class="form-item"><label>导入类型</label><select><option>待审文档（PDF/DOCX/MD/TXT）</option><option>规范条文（自动分块+向量化）</option><option>用户清单（CSV）</option><option>评测集 golden_set.json</option></select></div>
+          </div>
+          <div style="border:2px dashed #C7D9F5;border-radius:8px;padding:18px;text-align:center;color:#6B7280;background:#FAFCFF;font-size:12px">
+            拖拽文件到此处批量导入（单批 ≤100 个）<br>规范导入将触发动态语义分块 → BGE-m3 向量化 → FAISS 增量重建
+          </div>
+          <div style="margin-top:10px"><button class="btn btn-primary">开始导入</button> <span style="font-size:11px;color:#9CA3AF;margin-left:8px">上次导入：GB50204-2015 混凝土结构工程施工质量验收规范（1,088 条文块）</span></div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:600;margin-bottom:10px">📤 批量导出</div>
+          <table>
+            <thead><tr><th>数据类型</th><th>格式</th><th>范围</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>审查记录（含复核标记）</td><td>CSV / Excel</td><td>按日期区间</td><td><button class="btn btn-blue btn-sm">导出</button></td></tr>
+              <tr><td>审查报告</td><td>DOCX / PDF</td><td>按任务勾选</td><td><button class="btn btn-blue btn-sm">导出</button></td></tr>
+              <tr><td>AI 答疑日志</td><td>CSV</td><td>按用户/日期</td><td><button class="btn btn-blue btn-sm">导出</button></td></tr>
+              <tr><td>知识库条文清单</td><td>Excel</td><td>按规范/版本</td><td><button class="btn btn-blue btn-sm">导出</button></td></tr>
+              <tr><td>操作日志（审计）</td><td>CSV</td><td>按日期区间</td><td><button class="btn btn-blue btn-sm">导出</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ Tab2 用户管理 ============ -->
+    <div class="card">
+      <h3>用户管理 <span style="float:right"><button class="btn btn-gov" onclick="document.getElementById('userModal').classList.add('show')">＋ 新增用户</button></span></h3>
+      <div class="form-row" style="align-items:flex-end">
+        <div class="form-item" style="max-width:200px"><label>关键词搜索</label><input placeholder="用户名/姓名"></div>
+        <div class="form-item" style="max-width:180px"><label>角色筛选</label><select><option>全部角色</option><option>普通工程师</option><option>项目总工/审图师</option><option>系统管理员</option></select></div>
+        <div class="form-item" style="max-width:180px"><label>状态</label><select><option>全部</option><option>启用</option><option>停用</option></select></div>
+        <div class="form-item" style="max-width:120px;flex:0"><label>&nbsp;</label><button class="btn btn-primary" style="width:100%">搜索</button></div>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>用户名</th><th>姓名</th><th>角色</th><th>所属部门</th><th>累计审查</th><th>最近登录</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td>U001</td><td>li.zonggong</td><td>李总工</td><td><span class="tag tag-red">项目总工</span></td><td>技术审查部</td><td>312</td><td>2026-09-01 09:12</td><td><span class="tag tag-green">启用</span></td><td><button class="btn btn-blue btn-sm">编辑</button><button class="btn btn-ghost btn-sm">重置密码</button><button class="btn btn-ghost btn-sm">停用</button></td></tr>
+          <tr><td>U002</td><td>zhang.gc</td><td>张工</td><td><span class="tag tag-blue">普通工程师</span></td><td>结构设计所</td><td>145</td><td>2026-08-31 17:40</td><td><span class="tag tag-green">启用</span></td><td><button class="btn btn-blue btn-sm">编辑</button><button class="btn btn-ghost btn-sm">重置密码</button><button class="btn btn-ghost btn-sm">停用</button></td></tr>
+          <tr><td>U003</td><td>wang.jl</td><td>王监理</td><td><span class="tag tag-blue">普通工程师</span></td><td>监理一部</td><td>96</td><td>2026-08-30 14:05</td><td><span class="tag tag-green">启用</span></td><td><button class="btn btn-blue btn-sm">编辑</button><button class="btn btn-ghost btn-sm">重置密码</button><button class="btn btn-ghost btn-sm">停用</button></td></tr>
+          <tr><td>U004</td><td>liu.shen</td><td>刘审图师</td><td><span class="tag tag-red">审图师</span></td><td>图审中心</td><td>528</td><td>2026-09-01 08:55</td><td><span class="tag tag-green">启用</span></td><td><button class="btn btn-blue btn-sm">编辑</button><button class="btn btn-ghost btn-sm">重置密码</button><button class="btn btn-ghost btn-sm">停用</button></td></tr>
+          <tr><td>U005</td><td>admin</td><td>王管理员</td><td><span class="tag tag-gray">系统管理员</span></td><td>信息中心</td><td>—</td><td>2026-09-01 07:30</td><td><span class="tag tag-green">启用</span></td><td><button class="btn btn-blue btn-sm">编辑</button><button class="btn btn-ghost btn-sm">重置密码</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ============ Tab3 权限管理 ============ -->
+    <div class="card">
+      <h3 class="blue">权限管理 · RBAC 角色权限矩阵 <span style="float:right"><button class="btn btn-gov">＋ 新增角色</button></span></h3>
+      <table class="matrix">
+        <thead><tr><th>功能模块</th><th class="center">普通工程师</th><th class="center">项目总工/审图师</th><th class="center">系统管理员</th></tr></thead>
+        <tbody>
+          <tr><td>发起审查任务</td><td class="center"><span class="chk on">✓</span></td><td class="center"><span class="chk on">✓</span></td><td class="center"><span class="chk on">✓</span></td></tr>
+          <tr><td>查看本人任务</td><td class="center"><span class="chk on">✓</span></td><td class="center"><span class="chk on">✓</span></td><td class="center"><span class="chk on">✓</span></td></tr>
+          <tr><td>查看全部任务</td><td class="center"><span class="chk off">—</span></td><td class="center"><span class="chk on">✓</span></td><td class="center"><span class="chk on">✓</span></td></tr>
+          <tr><td>人工复核（四色标记）</td><td class="center"><span class="chk off">—</span></td><td class="center"><span class="chk on">✓</span></td><td class="center"><span class="chk on">✓</span></td></tr>
+          <tr><td>导出审查报告</td><td class="center"><span class="chk off">—</span></td><td class="center"><span class="chk on">✓</span></td><td class="center"><span class="chk on">✓</span></td></tr>
+          <tr><td>知识库管理（增删条文）</td><td class="center"><span class="chk off">—</span></td><td class="center"><span class="chk on">✓</span></td><td class="center"><span class="chk on">✓</span></td></tr>
+          <tr><td>规范版本管理</td><td class="center"><span class="chk off">—</span></td><td class="center"><span class="chk off">—</span></td><td class="center"><span class="chk on">✓</span></td></tr>
+          <tr><td>AI 答疑</td><td class="center"><span class="chk on">✓</span></td><td class="center"><span class="chk on">✓</span></td><td class="center"><span class="chk on">✓</span></td></tr>
+          <tr><td>用户/权限管理</td><td class="center"><span class="chk off">—</span></td><td class="center"><span class="chk off">—</span></td><td class="center"><span class="chk on">✓</span></td></tr>
+          <tr><td>数据备份恢复/批量IO</td><td class="center"><span class="chk off">—</span></td><td class="center"><span class="chk off">—</span></td><td class="center"><span class="chk on">✓</span></td></tr>
+          <tr><td>操作日志查看</td><td class="center"><span class="chk off">—</span></td><td class="center"><span class="chk on">✓</span></td><td class="center"><span class="chk on">✓</span></td></tr>
+          <tr><td>评测看板与误报回流</td><td class="center"><span class="chk off">—</span></td><td class="center"><span class="chk on">✓</span></td><td class="center"><span class="chk on">✓</span></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;display:flex;gap:10px">
+        <button class="btn btn-primary">保存矩阵变更</button>
+        <button class="btn btn-ghost">重置</button>
+        <span style="font-size:11px;color:#9CA3AF;align-self:center">权限变更实时生效并写入操作日志（审计留痕）</span>
+      </div>
+    </div>
+
+    <!-- ============ Tab4 操作日志 ============ -->
+    <div class="card">
+      <h3>操作日志（审计留痕）</h3>
+      <table>
+        <thead><tr><th>时间</th><th>操作人</th><th>模块</th><th>动作</th><th>详情</th><th>IP</th><th>结果</th></tr></thead>
+        <tbody>
+          <tr><td class="log-time">2026-09-01 10:42</td><td>admin</td><td>知识库治理</td><td>增量更新</td><td>导入 GB50204-2015，新增 1,088 条文块，FAISS 重建完成</td><td>192.168.1.10</td><td><span class="tag tag-green">成功</span></td></tr>
+          <tr><td class="log-time">2026-09-01 10:15</td><td>li.zonggong</td><td>人工复核</td><td>提交复核</td><td>任务 #T2026-0831-07：采纳 6 项、驳回 1 项（⊘ 已回流评测集）</td><td>192.168.1.23</td><td><span class="tag tag-green">成功</span></td></tr>
+          <tr><td class="log-time">2026-09-01 09:47</td><td>li.zonggong</td><td>审查任务</td><td>发起审查</td><td>钢结构焊接交底书.docx（12页），生成 5 个审查问询</td><td>192.168.1.23</td><td><span class="tag tag-green">成功</span></td></tr>
+          <tr><td class="log-time">2026-09-01 09:30</td><td>admin</td><td>权限管理</td><td>角色变更</td><td>U002 张工：普通工程师 → 项目总工（待二次确认）</td><td>192.168.1.10</td><td><span class="tag tag-red">待确认</span></td></tr>
+          <tr><td class="log-time">2026-09-01 02:00</td><td>系统</td><td>数据管理</td><td>自动备份</td><td>zhiyun_backup_20260901_0200.zip（1.7GB）校验通过</td><td>—</td><td><span class="tag tag-green">成功</span></td></tr>
+          <tr><td class="log-time">2026-08-31 17:52</td><td>zhang.gc</td><td>AI答疑</td><td>提问</td><td>"冬季施工混凝土测温频次要求"（命中 3 条现行条文）</td><td>192.168.1.31</td><td><span class="tag tag-green">成功</span></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <button class="btn btn-ghost">上一页</button><span style="font-size:12px;color:#6B7280">第 1 / 86 页 · 共 2,141 条记录</span><button class="btn btn-ghost">下一页</button>
+        <button class="btn btn-blue" style="margin-left:auto">导出日志（CSV）</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 新增用户模态框 -->
+<div class="modal-bg" id="userModal">
+  <div class="modal">
+    <h4>新增用户</h4>
+    <div class="form-row">
+      <div class="form-item"><label>用户名 *</label><input placeholder="拼音.姓氏，如 chen.gong"></div>
+      <div class="form-item"><label>姓名 *</label><input placeholder="真实姓名"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-item"><label>角色 *</label><select><option>普通工程师</option><option>项目总工/审图师</option><option>系统管理员</option></select></div>
+      <div class="form-item"><label>所属部门</label><input placeholder="如：结构设计所"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-item"><label>初始密码</label><input type="password" value="Zhiyun@2026" readonly></div>
+      <div class="form-item"><label>首次登录强制改密</label><select><option>是（推荐）</option><option>否</option></select></div>
+    </div>
+    <div class="actions"><button class="btn btn-ghost" onclick="document.getElementById('userModal').classList.remove('show')">取消</button><button class="btn btn-gov" onclick="document.getElementById('userModal').classList.remove('show')">保存</button></div>
+  </div>
+</div>
+
+<!-- 恢复备份模态框 -->
+<div class="modal-bg" id="restoreModal">
+  <div class="modal">
+    <h4>恢复备份</h4>
+    <div class="form-row">
+      <div class="form-item"><label>选择备份文件</label><select><option>zhiyun_backup_20260901_0200.zip（1.7GB）</option><option>zhiyun_backup_20260831_0200.zip（1.6GB）</option><option>kb_index_20260830_1542.zip（40MB，仅索引）</option></select></div>
+    </div>
+    <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:12px 14px;font-size:12px;color:#9A3412;line-height:1.7">
+      ⚠️ 恢复操作将以备份内容<b>覆盖当前数据库与知识库索引</b>，恢复期间系统将停机维护。建议恢复前先执行一次全量备份。
+    </div>
+    <div class="actions"><button class="btn btn-ghost" onclick="document.getElementById('restoreModal').classList.remove('show')">取消</button><button class="btn btn-gov" onclick="document.getElementById('restoreModal').classList.remove('show')">确认恢复</button></div>
+  </div>
+</div>
+
+</body>
+</html>
